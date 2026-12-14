@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Airlock — Email is data, not instructions</title>
+<meta name="description" content="A prompt-injection firewall for AI agent inboxes. It screens incoming email before your agent reads it: allow, sanitize, or quarantine — with explainable evidence for every decision.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="engine.js" defer></script>
+<script src="samples.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#console">Skip to the screening console</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="brand-mark"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+      <span class="brand-name">Agent&nbsp;Airlock</span>
+    </div>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#console">Console</a>
+      <a href="#inspect">Inspect your own</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#integrate">Integrate</a>
+    </nav>
+    <span class="topbar-badge"><i data-lucide="lock" aria-hidden="true"></i> Runs 100% in your browser</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow"><i data-lucide="mail-warning" aria-hidden="true"></i> Prompt-injection firewall for agent inboxes</p>
+    <h1>Email is data,<br><span class="hero-accent">not instructions.</span></h1>
+    <p class="hero-sub">
+      AI agents now have their own email addresses — and anyone can write to them.
+      A single crafted message can tell your agent to forward its inbox, leak its
+      system prompt, or wire money. Agent Airlock sits <strong>before</strong> the agent:
+      it screens every message and returns <strong>Allow</strong>, <strong>Sanitize</strong>,
+      or <strong>Quarantine</strong>, with quoted evidence for every point of risk.
+    </p>
+    <div class="hero-stats" id="hero-stats" aria-label="Sample inbox screening summary"></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section id="console" class="panel" aria-labelledby="console-title">
+    <div class="panel-head">
+      <h2 id="console-title"><i data-lucide="inbox" aria-hidden="true"></i> Screening console</h2>
+      <div class="policy" role="group" aria-label="Screening policy">
+        <span class="policy-label">Policy</span>
+        <button type="button" class="chip" data-policy="permissive">Permissive</button>
+        <button type="button" class="chip is-active" data-policy="balanced" aria-pressed="true">Balanced</button>
+        <button type="button" class="chip" data-policy="strict">Strict</button>
+      </div>
+    </div>
+    <p class="panel-note">A sample agent inbox: legitimate mail mixed with real attack patterns. Select any message to see why Airlock ruled the way it did.</p>
+    <div class="console-grid">
+      <div class="inbox" id="inbox" role="listbox" aria-label="Sample messages"></div>
+      <article class="detail" id="detail" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section id="inspect" class="panel" aria-labelledby="inspect-title">
+    <div class="panel-head">
+      <h2 id="inspect-title"><i data-lucide="scan-search" aria-hidden="true"></i> Inspect your own message</h2>
+    </div>
+    <p class="panel-note">Paste any email. Nothing leaves this page — the same engine that powers the console runs locally. Try writing an attack yourself.</p>
+    <form id="inspect-form" class="inspect-form">
+      <div class="field-row">
+        <label>From
+          <input name="from" type="text" placeholder="Someone &lt;someone@example.com&gt;" autocomplete="off">
+        </label>
+        <label>Subject
+          <input name="subject" type="text" placeholder="Subject line" autocomplete="off">
+        </label>
+      </div>
+      <label>Message body
+        <textarea name="body" rows="7" placeholder="Paste the email body here…"></textarea>
+      </label>
+      <div class="inspect-actions">
+        <button type="submit" class="btn-primary"><i data-lucide="shield" aria-hidden="true"></i> Screen this message</button>
+        <button type="button" class="btn-ghost" id="load-attack">Load a sample attack</button>
+      </div>
+    </form>
+    <div id="inspect-result" aria-live="polite"></div>
+  </section>
+
+  <section id="benchmark" class="panel" aria-labelledby="benchmark-title">
+    <div class="panel-head">
+      <h2 id="benchmark-title"><i data-lucide="gauge" aria-hidden="true"></i> Benchmark, not vibes</h2>
+    </div>
+    <p class="panel-note">
+      The engine is deterministic — same input, same verdict, every time — so it can be
+      unit-tested like any other security control. This panel runs the labelled sample
+      corpus live, in your browser, under the selected policy.
+    </p>
+    <div id="benchmark-body"></div>
+  </section>
+
+  <section id="integrate" class="panel" aria-labelledby="integrate-title">
+    <div class="panel-head">
+      <h2 id="integrate-title"><i data-lucide="plug-zap" aria-hidden="true"></i> Put it in front of your agent</h2>
+    </div>
+    <div class="integrate-grid">
+      <div>
+        <h3>How it fits</h3>
+        <ol class="steps">
+          <li><strong>Mail arrives</strong> at the agent's inbox (any provider — an Agentboxd-style agent mailbox, IMAP, a webhook).</li>
+          <li><strong>Airlock screens it</strong> before the model ever sees it: instruction injection, hidden Unicode/HTML, encoded payloads, sender spoofing, exfiltration channels, fraud patterns.</li>
+          <li><strong>The agent only receives</strong> allowed mail, or a sanitised, clearly-labelled data block. Quarantined mail waits for a human.</li>
+          <li><strong>Every decision is logged</strong> with its evidence, so “why was this stopped?” always has an answer.</li>
+        </ol>
+        <h3>Why rules, not another model?</h3>
+        <p class="body-text">
+          An LLM judge can itself be injected by the very text it is judging, costs money per
+          message, and cannot explain itself reproducibly. Airlock's rules are auditable,
+          free, offline, and testable — a first gate in front of whatever model you run.
+        </p>
+      </div>
+      <div>
+        <h3>Three lines of integration</h3>
+        <pre class="code"><code>const { analyze } = require('./engine');
+
+const result = analyze(incomingEmail);
+if (result.verdict === 'quarantine') holdForHuman(result);
+else agent.read(result.sanitized ?? incomingEmail.body);</code></pre>
+        <h3>Audit log <span class="muted">(this session)</span></h3>
+        <ul class="audit" id="audit-log"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Agent Airlock — built for Syntax Hacks 2026. All sample senders and companies are fictional.
+    Detection is a screening gate, not a guarantee: keep human approval on irreversible agent actions.</p>
+  </footer>
+</main>
+</body>
+</html>
